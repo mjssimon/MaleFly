@@ -58,6 +58,8 @@ def main():
     ap.add_argument("--readout-subsample", type=int, default=8000)
     ap.add_argument("--homeostatic", action="store_true")
     ap.add_argument("--background", type=float, default=0.0)
+    ap.add_argument("--balance-exc", type=float, default=0.0)
+    ap.add_argument("--balance-inh", type=float, default=0.0)
     ap.add_argument("--out", default="results/pacman_eye.json")
     a = ap.parse_args()
 
@@ -65,7 +67,8 @@ def main():
     print(f"REAL connectome: {c.source}  neurons={W.shape[0]:,}  edges={W.nnz:,}", flush=True)
     cfg = dict(sim_steps=a.sim_steps, eye_gain=a.eye_gain, w_syn_mv=a.w_syn,
                readout=a.readout, readout_subsample=a.readout_subsample,
-               homeostatic=a.homeostatic, background=a.background)
+               homeostatic=a.homeostatic, background=a.background,
+               balance_exc=a.balance_exc, balance_inh=a.balance_inh)
 
     per = []
     for s in a.seeds:

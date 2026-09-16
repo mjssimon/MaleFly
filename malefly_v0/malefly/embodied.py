@@ -6,7 +6,7 @@ from .snn import EventSparseLIF, LIFParams
 from .eye import CompoundEye
 from .render import render_pacman
 from .learning import TrainStats
-from .tuning import homeostatic_scale
+from .tuning import homeostatic_scale, balance_scale
 
 class EmbodiedFlyController:
     """Fully embodied controller: real compound eye in, real descending neurons out.
@@ -20,14 +20,20 @@ class EmbodiedFlyController:
                  n_actions: int = 4, *, seed: int = 0, sim_steps: int = 20, dt_ms: float = 2.0,
                  w_syn_mv: float = 0.10, eye_gain: float = 40.0, eye: str = "R", cell_px: int = 7,
                  readout: str = "visual", readout_subsample: int = 8000,
-                 homeostatic: bool = False, background: float = 0.0):
+                 homeostatic: bool = False, background: float = 0.0,
+                 balance_exc: float = 0.0, balance_inh: float = 0.0):
         self.rng = np.random.default_rng(seed)
         self.n = W.shape[0]; self.n_actions = n_actions; self.sim_steps = sim_steps
         self.cell_px = cell_px; self.bg = np.float32(background)
-        # Optional criticality tuning: normalize each neuron's excitatory input so uniform-threshold
-        # LIF neurons are excitable, letting retinal signal propagate to deep (descending) neurons.
-        # With target=1.0, w_syn_mv (E) sets excitability: threshold at ~7/E of inputs active.
-        if homeostatic:
+        # Criticality tuning of the frozen connectome:
+        #   balance_exc>0 -> E/I balancing: normalize each neuron's excitatory input to balance_exc
+        #     and its inhibitory input to balance_inh (w_syn forced to 1.0). Balanced inhibition keeps
+        #     the network critical while excitation still reaches deep neurons.
+        #   homeostatic  -> excitatory-only normalization (in-sum=1); w_syn_mv (E) sets excitability.
+        if balance_exc > 0:
+            W = balance_scale(W, exc_in=balance_exc, inh_in=balance_inh)
+            w_syn_mv = 1.0
+        elif homeostatic:
             W = homeostatic_scale(W, target=1.0)
         p = LIFParams(dt_ms=dt_ms, delay_ms=2.0, w_syn_mv=w_syn_mv)
         self.brain = EventSparseLIF(W, p)
