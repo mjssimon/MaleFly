@@ -6,6 +6,7 @@ from .snn import EventSparseLIF, LIFParams
 from .eye import CompoundEye
 from .render import render_pacman
 from .learning import TrainStats
+from .tuning import homeostatic_scale
 
 class EmbodiedFlyController:
     """Fully embodied controller: real compound eye in, real descending neurons out.
@@ -18,10 +19,16 @@ class EmbodiedFlyController:
     def __init__(self, W: sparse.spmatrix, body_ids: np.ndarray, io_map_path: str | Path,
                  n_actions: int = 4, *, seed: int = 0, sim_steps: int = 20, dt_ms: float = 2.0,
                  w_syn_mv: float = 0.10, eye_gain: float = 40.0, eye: str = "R", cell_px: int = 7,
-                 readout: str = "visual", readout_subsample: int = 8000):
+                 readout: str = "visual", readout_subsample: int = 8000,
+                 homeostatic: bool = False, background: float = 0.0):
         self.rng = np.random.default_rng(seed)
         self.n = W.shape[0]; self.n_actions = n_actions; self.sim_steps = sim_steps
-        self.cell_px = cell_px
+        self.cell_px = cell_px; self.bg = np.float32(background)
+        # Optional criticality tuning: normalize each neuron's excitatory input so uniform-threshold
+        # LIF neurons are excitable, letting retinal signal propagate to deep (descending) neurons.
+        # With target=1.0, w_syn_mv (E) sets excitability: threshold at ~7/E of inputs active.
+        if homeostatic:
+            W = homeostatic_scale(W, target=1.0)
         p = LIFParams(dt_ms=dt_ms, delay_ms=2.0, w_syn_mv=w_syn_mv)
         self.brain = EventSparseLIF(W, p)
         self.eye = CompoundEye(io_map_path, body_ids, eye=eye, gain=eye_gain)
@@ -29,10 +36,14 @@ class EmbodiedFlyController:
         z = np.load(io_map_path)
         # Which real neuron population the linear readout listens to.
         #   'visual'     -> optic-lobe neurons (graded membrane state; where the scene lives)
-        #   'descending' -> descending command neurons (deep; provided for completeness)
-        key = "vis_bodyid" if readout == "visual" else "dn_bodyid"
-        pos = np.searchsorted(body_ids, z[key]); pos = np.clip(pos, 0, len(body_ids) - 1)
-        idx = pos[body_ids[pos] == z[key]]
+        #   'descending' -> real descending command neurons (needs homeostatic tuning to be alive)
+        #   'both'       -> visual + descending
+        keys = {"visual": ["vis_bodyid"], "descending": ["dn_bodyid"],
+                "both": ["vis_bodyid", "dn_bodyid"]}[readout]
+        idx = np.concatenate([np.searchsorted(body_ids, z[k]) for k in keys])
+        idx = np.clip(idx, 0, len(body_ids) - 1)
+        allb = np.concatenate([z[k] for k in keys])
+        idx = np.unique(idx[body_ids[idx] == allb])
         if readout_subsample and len(idx) > readout_subsample:
             idx = np.sort(self.rng.choice(idx, size=readout_subsample, replace=False))
         self.readout_idx = idx
@@ -44,15 +55,16 @@ class EmbodiedFlyController:
     def reset_state(self): self.brain.reset()
 
     def features(self, image: np.ndarray) -> np.ndarray:
-        ext = self.eye.drive(image)
+        ext = self.eye.drive(image) + self.bg
         counts = np.zeros(len(self.readout_idx), dtype=np.float32)
         for _ in range(self.sim_steps):
             sp = self.brain.step(ext)
             counts += sp[self.readout_idx]
-        # Graded membrane depolarization dominates: fly optic-lobe neurons are largely
-        # non-spiking, and the scene-dependent signal lives in their membrane state.
+        # Combine spike-rate and graded membrane state. In the tuned/lively regime the scene
+        # signal is carried by spike patterns; in the quiet regime by graded membrane depolarization.
+        rate = counts / max(1, self.sim_steps)
         v = (self.brain.v[self.readout_idx] - self.brain.p.v_rest) / (self.brain.p.v_threshold - self.brain.p.v_rest)
-        feat = 0.2 * (counts / max(1, self.sim_steps)) + 0.8 * np.clip(v, -1, 2)
+        feat = 0.5 * rate + 0.5 * np.clip(v, -1, 2)
         feat = np.concatenate([feat.astype(np.float32), np.array([1.0], dtype=np.float32)])
         norm = np.linalg.norm(feat[:-1])
         if norm > 1e-6: feat[:-1] /= norm
