@@ -5,4 +5,6 @@ from .learning import FlyReservoirController
 from .eye import CompoundEye
 from .render import render_pacman
 from .embodied import EmbodiedFlyController
-__all__=["Connectome","load_official","load_official_streaming","load_npz","save_npz","make_scale_proxy","SparseLIF","EventSparseLIF","LIFParams","MicroPacman","FlyReservoirController","CompoundEye","render_pacman","EmbodiedFlyController"]
+from .plastic import PlasticFlyController
+from .tuning import homeostatic_scale, balance_scale
+__all__=["Connectome","load_official","load_official_streaming","load_npz","save_npz","make_scale_proxy","SparseLIF","EventSparseLIF","LIFParams","MicroPacman","FlyReservoirController","CompoundEye","render_pacman","EmbodiedFlyController","PlasticFlyController","homeostatic_scale","balance_scale"]
