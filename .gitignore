@@ -10,6 +10,8 @@ malefly_v0/data/raw/
 
 # Built graph artifacts (regenerable; large)
 *.npz
+# ...but keep the small, redistributable visual/motor I/O map (needed by the compound eye)
+!malefly_v0/data/io_map.npz
 
 # Original prototype archive (source is extracted under malefly_v0/)
 MaleFly_v0_1.zip
