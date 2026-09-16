@@ -4,3 +4,5 @@ pandas>=2.2
 pyarrow>=17.0
 pytest>=8.0
 matplotlib>=3.9
+scikit-learn>=1.4   # depth-decodability + plastic-head decoders
+# mlx>=0.20         # optional, Apple Silicon only: GPU recurrent-plasticity engine (malefly.mlx_engine)

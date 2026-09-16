@@ -96,6 +96,18 @@ plastic head learns to beat random** (−2.8 vs −1.83). A plastic *readout* ca
 input doesn't contain. Building them needs plasticity **inside the recurrent connectome** — changing
 how the network computes — which at 10.2M synapses needs a GPU/event-driven plasticity engine.
 
+### 7 · The recurrent-plasticity GPU engine (MLX / Metal) — [RESULTS_MLX.md](malefly_v0/results/RESULTS_MLX.md)
+Builds exactly that engine on Apple Silicon. `MLXPlasticSNN` holds the connectome as a GPU edge list
+and runs the full **166,700-neuron / 10.2M-synapse** network with **per-synapse reward-modulated
+plasticity** (dopamine-gated three-factor rule, sign-preserving) at **127 steps/s** in ~167 MB —
+plasticity that was infeasible on CPU. With plasticity off it reproduces the numpy engine *exactly*.
+
+![recurrent plasticity](malefly_v0/results/mlx_plasticity_demo.png)
+
+A credit-assignment test confirms it **learns**: reward-modulated plasticity raises a rewarded target
+pool's firing **×1.80** (vs ×1.04 with plasticity off) by potentiating the synapses that drove it.
+This unlocks the real next experiment — letting a fly learn to play *in its recurrent weights*.
+
 ---
 
 ## Results at a glance
@@ -125,6 +137,7 @@ malefly_v0/
     tuning.py       homeostatic_scale, balance_scale, branching_ratio
     embodied.py     EmbodiedFlyController (eye in, real neurons out)
     plastic.py      PlasticFlyController (reward-trained plastic head)
+    mlx_engine.py   MLXPlasticSNN — GPU (Metal) recurrent plasticity, three-factor rule
     learning.py     FlyReservoirController (frozen reservoir + TD readout)
     pacman.py       MicroPacman task
   scripts/          build_official, build_io_map, run_*, tune_*, balance_ei,
@@ -160,8 +173,10 @@ Unit tests: `cd malefly_v0 && PYTHONPATH=. python -m pytest -q`.
 
 ## What would make a fly that plays *well*
 
-1. **Recurrent plasticity** — dopamine/octopamine three-factor learning across connectome synapses
-   (sign-preserving), on a GPU engine, so the brain rewires to *compute* the task relation.
+1. **Recurrent plasticity** — the GPU engine now exists (phase 7): dopamine-gated three-factor
+   learning across all 10.2M connectome synapses, sign-preserving, at 127 steps/s on Metal. The
+   remaining step is the full RL integration (eye + plastic connectome + action selection over
+   episodes) so the brain rewires to *compute* the task relation.
 2. **A fly-appropriate task** — optomotor stabilization, looming escape, or small-target/bar tracking,
    where the needed features already exist in the connectome and the simple readout we validated
    suffices.
