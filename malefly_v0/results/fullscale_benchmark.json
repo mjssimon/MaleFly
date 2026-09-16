@@ -1,0 +1,42 @@
+{
+  "source": "SCALE-PROXY (not anatomical)",
+  "neurons": 166691,
+  "edges": 25582938,
+  "build_seconds": 1.5806319060000078,
+  "csr": {
+    "step_seconds_mean": 0.03684564149999403,
+    "step_seconds_p95": 0.04744507439999522,
+    "steps_per_second": 27.140252124533156,
+    "spikes": [
+      4096,
+      0,
+      0,
+      0,
+      0,
+      4096,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "event_driven": {
+    "step_seconds_mean": 0.002179909099999122,
+    "step_seconds_p95": 0.005606879249990012,
+    "steps_per_second": 458.7347243058909,
+    "spikes": [
+      4096,
+      0,
+      0,
+      0,
+      0,
+      4096,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "speedup_event_vs_csr": 16.902375195373452,
+  "peak_rss_mb": 586.0625
+}

@@ -1,0 +1,44 @@
+{
+  "seeds": [
+    {
+      "seed": 0,
+      "random_return": -1.5050000000000003,
+      "before_return": -2.749166666666667,
+      "after_return": -1.3298333333333332,
+      "random_foods": 0.15,
+      "before_foods": 0.03333333333333333,
+      "after_foods": 0.18333333333333332
+    },
+    {
+      "seed": 1,
+      "random_return": -1.5180000000000002,
+      "before_return": -2.5766666666666667,
+      "after_return": -1.5863333333333327,
+      "random_foods": 0.18333333333333332,
+      "before_foods": 0.03333333333333333,
+      "after_foods": 0.5166666666666667
+    },
+    {
+      "seed": 2,
+      "random_return": -1.3556666666666666,
+      "before_return": -2.441666666666666,
+      "after_return": -1.3633333333333328,
+      "random_foods": 0.21666666666666667,
+      "before_foods": 0.06666666666666667,
+      "after_foods": 0.13333333333333333
+    }
+  ],
+  "mean": {
+    "random_return": -1.4595555555555557,
+    "before_return": -2.5891666666666664,
+    "after_return": -1.4264999999999997,
+    "random_foods": 0.18333333333333332,
+    "before_foods": 0.044444444444444446,
+    "after_foods": 0.2777777777777778,
+    "return_gain_vs_untrained": 1.1626666666666667,
+    "food_gain_vs_untrained": 0.23333333333333334,
+    "return_gain_vs_random": 0.03305555555555606,
+    "food_gain_vs_random": 0.09444444444444447
+  },
+  "note": "Pac-Man results use a scale-reduced proxy graph because official MaleCNS binary data were unreachable from this sandbox."
+}

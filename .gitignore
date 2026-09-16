@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Large raw connectome data (downloaded from Janelia GCS; do not commit — see README)
+malefly_v0/data/raw/
+*.feather
+
+# Built graph artifacts (regenerable; large)
+*.npz
+
+# Original prototype archive (source is extracted under malefly_v0/)
+MaleFly_v0_1.zip
+
+# OS
+.DS_Store
