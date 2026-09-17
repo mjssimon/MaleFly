@@ -10,9 +10,9 @@ straight.
 
 The one-line finding: **the frozen male connectome is an excellent visual *sensor* — it faithfully
 carries the retinal image several synapses deep — but it does not represent an arcade game's
-relational task variables, and no readout we tried (linear, nonlinear, or reward-plastic) beats a
-random policy on Pac-Man without either recurrent plasticity or a task the fly's circuits were
-actually built for.**
+relational task variables, so no readout (linear, nonlinear, or reward-plastic) beats random on
+Pac-Man. Only when plasticity is allowed *inside* the recurrent connectome (phase 8, on a Metal-GPU
+engine) does the fly begin to learn to play — improving over its untrained self and matching random.**
 
 The code lives in [`malefly_v0/`](malefly_v0/). Each phase below has its own results write-up and
 figures under [`malefly_v0/results/`](malefly_v0/results/).
@@ -106,7 +106,19 @@ plasticity that was infeasible on CPU. With plasticity off it reproduces the num
 
 A credit-assignment test confirms it **learns**: reward-modulated plasticity raises a rewarded target
 pool's firing **×1.80** (vs ×1.04 with plasticity off) by potentiating the synapses that drove it.
-This unlocks the real next experiment — letting a fly learn to play *in its recurrent weights*.
+
+### 8 · Embodied plastic fly plays Pac-Man — [RESULTS_MLX_PACMAN.md](malefly_v0/results/RESULTS_MLX_PACMAN.md)
+The capstone: eye → plastic connectome (GPU) → action pools from real descending neurons, with **only
+the recurrent synapses learning**, via reward-modulated plasticity. No trained readout — the policy
+lives in the fly's own brain.
+
+![embodied plastic learning](malefly_v0/results/pacman_mlx_learning.png)
+
+It is the **first embodied method here that actually learns**: the learned fly consistently improves
+over its untrained/frozen self (greedy return **−1.92 vs −2.14**, both seeds), on-policy it beats
+random (−1.46 vs −2.03; food collection doubles), and greedy return lands about even with random
+(−1.92 vs −1.83). Changing how the network *computes* — not just how it's read — is what finally
+produces learning, exactly as the depth study predicted.
 
 ---
 
@@ -119,7 +131,8 @@ This unlocks the real next experiment — letting a fly learn to play *in its re
 | 3 | eye + excitatory tuning + descending | −2.42 | −1.66 | below random |
 | 4 | eye + E/I balance + descending | −2.68 | −1.66 | below random |
 | 6 | eye + plastic head (RL) | −2.83 | −1.83 | below random |
-| — | **control: RL on true observation** | **−0.71** | −1.89 | learns well |
+| 8 | **eye + plastic connectome (recurrent RL)** | **−1.92** | −1.83 | learns (beats untrained −2.14; ≈ random) |
+| — | control: RL on true observation | −0.71 | −1.89 | learns well |
 
 Return is negative (small step costs); closer to 0 is better. Phase 5 is a decoding study (no game).
 
@@ -138,6 +151,7 @@ malefly_v0/
     embodied.py     EmbodiedFlyController (eye in, real neurons out)
     plastic.py      PlasticFlyController (reward-trained plastic head)
     mlx_engine.py   MLXPlasticSNN — GPU (Metal) recurrent plasticity, three-factor rule
+    mlx_agent.py    MLXFlyController — embodied plastic fly (eye + connectome + Pac-Man)
     learning.py     FlyReservoirController (frozen reservoir + TD readout)
     pacman.py       MicroPacman task
   scripts/          build_official, build_io_map, run_*, tune_*, balance_ei,
