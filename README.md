@@ -112,6 +112,11 @@ The capstone: eye → plastic connectome (GPU) → action pools from real descen
 the recurrent synapses learning**, via reward-modulated plasticity. No trained readout — the policy
 lives in the fly's own brain.
 
+![MaleFly playing Pac-Man](malefly_v0/results/malefly_plays.gif)
+
+*A trained MaleFly playing: the board (blue = the fly, arrow = its move), what its 892 ommatidia see,
+and the real descending-neuron pools voting on each action — all learned in the connectome's synapses.*
+
 ![embodied plastic learning](malefly_v0/results/pacman_mlx_learning.png)
 
 It is the **first embodied method here that actually learns**: the learned fly consistently improves
