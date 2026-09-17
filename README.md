@@ -12,7 +12,7 @@ The one-line finding: **the frozen male connectome is an excellent visual *senso
 carries the retinal image several synapses deep — but it does not represent an arcade game's
 relational task variables, so no readout (linear, nonlinear, or reward-plastic) beats random on
 Pac-Man. Only when plasticity is allowed *inside* the recurrent connectome (phase 8, on a Metal-GPU
-engine) does the fly begin to learn to play — improving over its untrained self and matching random.**
+engine) does the fly begin to learn to play — improving over its untrained self and edging out random.**
 
 The code lives in [`malefly_v0/`](malefly_v0/). Each phase below has its own results write-up and
 figures under [`malefly_v0/results/`](malefly_v0/results/).
@@ -120,10 +120,10 @@ and the real descending-neuron pools voting on each action — all learned in th
 ![embodied plastic learning](malefly_v0/results/pacman_mlx_learning.png)
 
 It is the **first embodied method here that actually learns**: the learned fly consistently improves
-over its untrained/frozen self (greedy return **−1.92 vs −2.14**, both seeds), on-policy it beats
-random (−1.46 vs −2.03; food collection doubles), and greedy return lands about even with random
-(−1.92 vs −1.83). Changing how the network *computes* — not just how it's read — is what finally
-produces learning, exactly as the depth study predicted.
+over its untrained/frozen self (greedy return **−1.78 vs −2.14**, both seeds) and, with per-action
+credit assignment + homeostasis, **edges out random** (−1.78 vs −1.83; on seed 0 it eats 8× the food
+of random). Changing how the network *computes* — not just how it's read — is what finally produces
+learning, exactly as the depth study predicted.
 
 ---
 
@@ -136,7 +136,7 @@ produces learning, exactly as the depth study predicted.
 | 3 | eye + excitatory tuning + descending | −2.42 | −1.66 | below random |
 | 4 | eye + E/I balance + descending | −2.68 | −1.66 | below random |
 | 6 | eye + plastic head (RL) | −2.83 | −1.83 | below random |
-| 8 | **eye + plastic connectome (recurrent RL)** | **−1.92** | −1.83 | learns (beats untrained −2.14; ≈ random) |
+| 8 | **eye + plastic connectome (recurrent RL)** | **−1.78** | −1.83 | learns; beats untrained −2.14 and edges out random |
 | — | control: RL on true observation | −0.71 | −1.89 | learns well |
 
 Return is negative (small step costs); closer to 0 is better. Phase 5 is a decoding study (no game).
