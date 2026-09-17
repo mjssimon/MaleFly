@@ -57,6 +57,7 @@ class MLXPlasticSNN:
         self.lr = float(lr)
         self.plastic = plastic
         self.noise = 0.0   # membrane noise (mV/step); provides the exploration reward learning needs
+        self.weight_decay = 0.0  # homeostatic pull of magnitudes back toward mag0 (stabilizes learning)
         self._decay_syn = float(np.exp(-params.dt_ms / params.tau_syn_ms))
         self._decay_mem = float(np.exp(-params.dt_ms / params.tau_m_ms))
         self.reset()
@@ -107,6 +108,22 @@ class MLXPlasticSNN:
         if not self.plastic or self.lr == 0.0:
             return
         self.mag = mx.clip(self.mag + self.elig * (self.lr * reward), 0.0, self.wmax)
+        if consolidate:
+            self.elig = self.elig * float(consolidate)
+
+    def apply_reward_vec(self, credit_per_neuron, consolidate: float = 0.0):
+        """Per-synapse credit assignment: d|w|_ij = lr * credit[post_j] * eligibility_ij.
+
+        Each synapse is modulated by its POSTsynaptic neuron's credit, so a policy-gradient signal
+        can reward the chosen action's pathway and depress the alternatives (see MLXFlyController).
+        """
+        if not self.plastic or self.lr == 0.0:
+            return
+        cr = credit_per_neuron if isinstance(credit_per_neuron, mx.array) else mx.array(np.asarray(credit_per_neuron, np.float32))
+        dw = self.elig * mx.take(cr, self.post) * self.lr
+        if self.weight_decay > 0.0:
+            dw = dw - (self.mag - self.mag0) * self.weight_decay
+        self.mag = mx.clip(self.mag + dw, 0.0, self.wmax)
         if consolidate:
             self.elig = self.elig * float(consolidate)
 

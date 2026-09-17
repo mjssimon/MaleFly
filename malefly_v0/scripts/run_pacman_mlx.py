@@ -32,6 +32,10 @@ def main():
     ap.add_argument("--lr", type=float, default=0.5)
     ap.add_argument("--sim-steps", type=int, default=8)
     ap.add_argument("--noise", type=float, default=2.0)
+    ap.add_argument("--pool-gain", type=float, default=1.2)
+    ap.add_argument("--deep-gain", type=float, default=0.3)
+    ap.add_argument("--weight-decay", type=float, default=0.004)
+    ap.add_argument("--shaping", type=float, default=0.9)
     ap.add_argument("--out", default="results/pacman_mlx.json")
     a = ap.parse_args()
     c = load_npz(GRAPH); W = c.W
@@ -42,9 +46,11 @@ def main():
         make_eval = lambda: MicroPacman(seed=s + 100, ghost=True, max_steps=70)
         rnd = random_eval(s, a.eval_episodes)
         # plastic
-        ctrl = MLXFlyController(W, c.body_ids, IOMAP, seed=s, sim_steps=a.sim_steps, lr=a.lr, noise=a.noise)
+        ctrl = MLXFlyController(W, c.body_ids, IOMAP, seed=s, sim_steps=a.sim_steps, lr=a.lr, noise=a.noise,
+                               pool_gain=a.pool_gain, deep_gain=a.deep_gain, weight_decay=a.weight_decay)
         before = ctrl.evaluate(make_eval(), a.eval_episodes)
-        t = time.perf_counter(); stats = ctrl.train(MicroPacman(seed=s, ghost=True, max_steps=70), a.episodes)
+        t = time.perf_counter()
+        stats = ctrl.train(MicroPacman(seed=s, ghost=True, max_steps=70), a.episodes, shaping=a.shaping)
         el = time.perf_counter() - t
         after = ctrl.evaluate(make_eval(), a.eval_episodes)
         # frozen control (no plasticity), same readout

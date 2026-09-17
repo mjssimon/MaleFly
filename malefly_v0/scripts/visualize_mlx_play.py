@@ -88,26 +88,27 @@ def render_frame(f, eye):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--episodes", type=int, default=120)
+    ap.add_argument("--episodes", type=int, default=250)
     ap.add_argument("--lr", type=float, default=0.5)
     ap.add_argument("--retrain", action="store_true")
     ap.add_argument("--out", default="results/malefly_plays.gif")
     a = ap.parse_args()
 
     c = load_npz(ROOT / "data" / "malecns_v1_graph.npz")
-    ctrl = MLXFlyController(c.W, c.body_ids, ROOT / "data" / "io_map.npz", seed=0, sim_steps=8, lr=a.lr)
+    ctrl = MLXFlyController(c.W, c.body_ids, ROOT / "data" / "io_map.npz", seed=0, sim_steps=8, lr=a.lr,
+                           pool_gain=1.2, deep_gain=0.3, weight_decay=0.004)
     cache = ROOT / "data" / "mlx_trained_mag.npy"
     import mlx.core as mx
     if cache.exists() and not a.retrain:
         ctrl.brain.mag = mx.array(np.load(cache)); print("loaded trained weights", flush=True)
     else:
-        print(f"training {a.episodes} episodes ...", flush=True)
-        ctrl.train(MicroPacman(seed=0, ghost=True, max_steps=70), a.episodes)
+        print(f"training {a.episodes} episodes (per-action credit + shaping + homeostasis) ...", flush=True)
+        ctrl.train(MicroPacman(seed=0, ghost=True, max_steps=70), a.episodes, shaping=0.9)
         np.save(cache, np.array(ctrl.brain.mag)); print("saved trained weights", flush=True)
 
-    # pick the greedy episode (over several seeds) that eats the most food
+    # pick the greedy episode (over many seeds) that eats the most food
     best = None
-    for seed in range(150, 175):
+    for seed in range(150, 220):
         fr = capture_episode(ctrl, seed)
         foods = fr[-1]["foods"]; length = len(fr)
         if best is None or (foods, length) > (best[1], best[2]):
